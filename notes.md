@@ -1,7 +1,7 @@
 # notes.md
 
 ## Tomorrow's first step
-- Today (Tuesday afternoon): merge PR #2, then branch `systemd` from main and run vote, result and worker by hand as systemd services on the servers that are still up.
+- Wednesday: labrec, `terraform -chdir=terraform apply`, `./make-ssh-config.sh`, then write deploy.sh from docs/data-tier.md and docs/app-tier.md (data, then worker, then web, through the jump host).
 
 ## Stand-up log
 ### Monday
@@ -10,7 +10,7 @@
 - Blockers: none.
 
 ### Tuesday
-- Done: Redis and PostgreSQL installed by hand on the data-server, listening on the private IP, reachable from web and worker only. Steps in docs/data-tier.md.
+- Done: Redis and PostgreSQL by hand on the data-server, private IP only (docs/data-tier.md). Afternoon: vote, result and worker as systemd services with their own users (docs/app-tier.md). Full vote journey works; stop/kill/reboot tests pass.
 - Today: data tier in the morning, systemd services (planned for Wednesday) in the afternoon.
 - Blockers: none. Redis protected mode refused remote clients (see below).
 
@@ -40,6 +40,11 @@
 - `psql -h <DATA_IP> -U postgres -d postgres`: PostgreSQL 16.16 from web and worker.
 - Same psql from the data-server itself through <DATA_IP>: `no pg_hba.conf entry` (expected, not in the list).
 - From my laptop: web public IP :6379 and :5432, data private IP :5432, all timed out.
+- worker: `Connected to db`, runs as user worker, created table `votes`.
+- vote: gunicorn on port 80 as user vote; result: node on 8080 as user result; browser vote counted in PostgreSQL, result updates live.
+- Worker stopped: 4 votes waited in Redis (`llen votes` = 4), all counted on restart, queue back to 0.
+- `systemctl kill -s KILL worker`: restarted by systemd after 5 s (restart counter 1, new PID).
+- Reboot of worker, web and data: every service back by itself, data config kept, next vote counted with no page reload (12 votes).
 
 ## What went wrong and how I fixed it
 | Day | Problem (exact error) | Cause | Fix |
@@ -48,6 +53,9 @@
 | Tue | `grep: /etc/redis/redis.conf: Permission denied` | redis.conf is readable only by root and redis | `sudo grep` |
 | Tue | `DENIED Redis is running in protected mode` | No password set, so Redis only accepts loopback clients | `protected-mode no` (vote cannot send a password; private IP + SG protect it) |
 | Tue | psql output stuck on `(END)` | Long line opened in a pager | `q` to quit, or `-P pager=off` |
+| Tue | `tee: /etc/votingapp/vote.env: No such file or directory` | The folder was created on the worker, not on the web-server | `sudo mkdir -p /etc/votingapp` on every server first |
+| Tue | Chrome timed out, then warned before loading the app | "Always use secure connections" tries HTTPS first; 443 is closed | Firefox for the demo (instructor: any browser is fine) |
+| Tue | Clicking the same option twice adds no vote | The page disables the button you just voted for (intended, confirmed by the instructor) | Alternate options |
 
 ## Decisions and why
 - Handle: gabriel. Key pair: votingapp-gabriel.
@@ -58,7 +66,12 @@
 - Security group rules reference other security groups, never CIDR blocks.
 - Redis and PostgreSQL from Ubuntu 24.04 apt (Redis 7, PostgreSQL 16): the brief asks no version, apt is easy to repeat in deploy.sh.
 - Redis protected mode off instead of a password: the vote app only reads REDIS_HOST and REDIS_PORT.
-- Database password stays `postgres` (app default) for now; a strong one kept out of git is a stretch goal for the systemd/deploy days.
+- Database password stays `postgres` (app default) for now; a strong one kept out of git is a stretch goal for the deploy day.
+- Unit files hold no IPs or passwords: each reads /etc/votingapp/<service>.env (root:<service>, 640). deploy.sh only rewrites these files when the IPs change.
+- Port 80 for vote with `CAP_NET_BIND_SERVICE` only, not root. result on 8080 needs nothing.
+- vote venv in /opt/vote-venv (outside the repo); worker built with `dotnet publish` into /opt/worker; result with `npm ci --omit=dev` (exact lockfile versions).
+- Code reaches the servers with `git clone` of the public repo through the NAT.
+- Known and left as is (app must not change): Node 18 from apt is the minimum Express 5 accepts; `npm audit` reports 4 high vulnerabilities; build warning CS8602 in Program.cs. Candidates for an upstream PR.
 
 ## Plan changes
 | Date | Change | Why |
@@ -81,3 +94,7 @@
 | listen_addresses in a conf.d drop-in file | Idempotent, no edit of the big postgresql.conf |
 | Idempotent sed edits for redis.conf | Running them twice changes nothing, ready for deploy.sh |
 | Negative tests (pg_hba from data-server, nc from laptop) | Prove what must fail, not only what must work |
+| docs/app-tier.md | Every tested app tier command, the second half of the deploy.sh recipe |
+| EnvironmentFile per service, mode 640 | Secrets out of git and out of the unit files; answers the password stretch goal halfway |
+| Hardening in every unit (NoNewPrivileges, ProtectSystem=full, PrivateTmp) | Limits what a compromised service can touch |
+| Failure tests: stop, kill and reboot of every server | Proves Restart=on-failure and boot start, rehearses the Friday demo |

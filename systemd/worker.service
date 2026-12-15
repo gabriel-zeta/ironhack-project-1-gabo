@@ -1,0 +1,28 @@
+# systemd unit for the worker: takes votes from Redis and writes them to PostgreSQL.
+# Install: copy to /etc/systemd/system/, then `systemctl daemon-reload` and `systemctl enable --now worker`.
+
+[Unit]
+Description=Voting app worker (Redis -> PostgreSQL)
+# Wait until the network is really up, because Redis and PostgreSQL live on another server
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+# Run as the dedicated non-root user created for this service
+User=worker
+Group=worker
+# Server addresses and the database password live outside git, readable only by root and worker
+EnvironmentFile=/etc/votingapp/worker.env
+# Run the compiled app produced by `dotnet publish`
+ExecStart=/usr/bin/dotnet /opt/worker/Worker.dll
+# Start again if it crashes, after 5 seconds, as the brief requires
+Restart=on-failure
+RestartSec=5
+# Hardening: no privilege gain, read-only system folders, private /tmp
+NoNewPrivileges=true
+ProtectSystem=full
+PrivateTmp=true
+
+[Install]
+# Start at boot with the normal multi-user system
+WantedBy=multi-user.target
