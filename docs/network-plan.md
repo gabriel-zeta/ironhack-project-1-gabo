@@ -19,23 +19,24 @@ The values match terraform/variables.tf and terraform/network.tf.
 |  | vote :80    result :8080      |     | outbound only, used by  |  |
 |  | SSH jump host :22             |     | worker and data         |  |
 |  +-------------------------------+     +-------------------------+  |
-|        |                    |                                       |
-|        | :22                | :22  :6379  :5432                     |
-|        v                    |                                       |
-|  Private app subnet 10.0.11.0/24                                    |
-|  +-----------------------+  |                                       |
-|  | worker-server         |  |                                       |
-|  | (t3.medium)           |  |                                       |
-|  | worker (.NET)         |  |                                       |
-|  +-----------------------+  |                                       |
-|        |                    |                                       |
-|        | :6379  :5432       |                                       |
-|        v                    v                                       |
-|  Private data subnet 10.0.12.0/24                                   |
-|  +-----------------------------------------+                        |
-|  | data-server (t3.small)                  |                        |
-|  | Redis :6379    PostgreSQL :5432         |                        |
-|  +-----------------------------------------+                        |
+|    |                |                               ^               |
+|    | web to data    | SSH :22                       | outbound      |
+|    | :22 :6379      |                               | (apt, git)    |
+|    | :5432          v                               |               |
+|    |      +---------------------------+             |               |
+|    |      | worker-server (t3.medium) |             |               |
+|    |      | worker (.NET)             |-------------+               |
+|    |      | private app 10.0.11.0/24  |             |               |
+|    |      +---------------------------+             |               |
+|    |                |                               |               |
+|    |                | :6379  :5432                  |               |
+|    v                v                               |               |
+|  Private data subnet 10.0.12.0/24                   |               |
+|  +-------------------------------+                  |               |
+|  | data-server (t3.small)        |------------------+               |
+|  | Redis :6379                   |                                  |
+|  | PostgreSQL :5432              |                                  |
+|  +-------------------------------+                                  |
 |                                                                     |
 +---------------------------------------------------------------------+
 ```
@@ -43,7 +44,9 @@ The values match terraform/variables.tf and terraform/network.tf.
 Each arrow is one security group rule set: the web-server reaches the worker
 only on SSH, and reaches the data-server directly (it does not pass through
 the worker). The web-server goes to the internet through the Internet Gateway
-with its own public IP; only the private servers use the NAT Gateway.
+with its own public IP. Only the worker-server and the data-server use the
+NAT Gateway (arrow pointing up): outbound only, for package installs and git
+clone; nothing from the internet can come in through it.
 
 ## Address ranges
 
