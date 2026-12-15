@@ -1,0 +1,30 @@
+# systemd unit for result: the Node.js page that shows the live totals on port 8080.
+# Install: copy to /etc/systemd/system/, then `systemctl daemon-reload` and `systemctl enable --now result`.
+
+[Unit]
+Description=Voting app result (Node.js on port 8080)
+# Wait until the network is really up, because PostgreSQL lives on the data-server
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+# Run as the dedicated non-root user created for this service
+User=result
+Group=result
+# Port, database address and password live outside git, readable only by root and result
+EnvironmentFile=/etc/votingapp/result.env
+# server.js and node_modules live in this folder
+WorkingDirectory=/opt/votingapp/result
+# Port 8080 is above 1024, so no extra capability is needed
+ExecStart=/usr/bin/node server.js
+# Start again if it crashes, after 5 seconds
+Restart=on-failure
+RestartSec=5
+# Hardening: no privilege gain, read-only system folders, private /tmp
+NoNewPrivileges=true
+ProtectSystem=full
+PrivateTmp=true
+
+[Install]
+# Start at boot with the normal multi-user system
+WantedBy=multi-user.target
