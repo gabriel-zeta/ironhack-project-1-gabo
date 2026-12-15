@@ -90,3 +90,76 @@ redis-cli -h <DATA_IP> ping
 | data-server | `PONG` |
 | web-server (vote) | `PONG` |
 | worker-server | `PONG` |
+
+
+## 4. PostgreSQL: password, private IP and allowed clients
+
+Keep a copy of the original client list before changing it.
+
+```bash
+sudo cp /etc/postgresql/16/main/pg_hba.conf /etc/postgresql/16/main/pg_hba.conf.bak
+```
+
+Give the `postgres` user the password the apps expect by default (`postgres`, read in
+`worker/Program.cs` and `result/server.js`). After install the user has no password and can
+only log in through the local socket as the Linux user `postgres`.
+
+```bash
+sudo -u postgres psql -c "ALTER USER postgres PASSWORD 'postgres';"
+```
+
+Listen on the private IP too. A small file in `conf.d/` is read automatically by Ubuntu's
+`postgresql.conf`; rewriting it on a second run gives the same result (idempotent).
+
+```bash
+echo "listen_addresses = 'localhost,<DATA_IP>'" | sudo tee /etc/postgresql/16/main/conf.d/listen.conf
+```
+
+Allow only the web subnet (result) and the worker subnet, only to database `postgres`, only
+as user `postgres`, with an encrypted password. `tee -a` appends, so a second run would add
+duplicate lines: `deploy.sh` must check before appending.
+
+```bash
+echo "host postgres postgres 10.0.1.0/24 scram-sha-256" | sudo tee -a /etc/postgresql/16/main/pg_hba.conf
+echo "host postgres postgres 10.0.11.0/24 scram-sha-256" | sudo tee -a /etc/postgresql/16/main/pg_hba.conf
+```
+
+`listen_addresses` is read only at start, so restart (a reload is not enough), then confirm.
+
+```bash
+sudo systemctl restart postgresql@16-main
+sudo -u postgres psql -c "SHOW listen_addresses;"
+sudo ss -tlnp
+```
+
+Expected: `localhost,<DATA_IP>` and a line `<DATA_IP>:5432 ... postgres`.
+
+## 5. PostgreSQL and outside checks
+
+Connect with the same values the apps use (`PG_HOST` / `DB_HOST`, user, database, password).
+`-P pager=off` prints the long version line without opening a pager.
+
+```bash
+psql -h <DATA_IP> -U postgres -d postgres -P pager=off -c "SELECT version();"
+```
+
+| From | Result |
+|------|--------|
+| web-server (result) | `PostgreSQL 16.16 ...` |
+| worker-server | `PostgreSQL 16.16 ...` |
+| data-server through `<DATA_IP>` | `FATAL: no pg_hba.conf entry for host` (not in the list, as intended) |
+
+From the laptop nothing reaches the data tier. `nc -z` only tries to open the connection,
+`-w 5` gives up after 5 seconds.
+
+```bash
+nc -zv -w 5 <WEB_PUBLIC_IP> 6379
+nc -zv -w 5 <WEB_PUBLIC_IP> 5432
+nc -zv -w 5 <DATA_IP> 5432
+```
+
+| Target | Result | Why |
+|--------|--------|-----|
+| web public IP :6379 | timed out | web security group does not open 6379 |
+| web public IP :5432 | timed out | web security group does not open 5432 |
+| data private IP :5432 | timed out | private IP, not routable from the internet |
