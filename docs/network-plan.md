@@ -7,35 +7,43 @@ The values match terraform/variables.tf and terraform/network.tf.
 ## Diagram
 
 ```
-                         Internet
-                            |
-                    Internet Gateway
-                            |
-+---------------------- VPC 10.0.0.0/16 ------------------------+
-|                                                               |
-|  Public subnet 10.0.1.0/24                                    |
-|  +-----------------------------+      +-------------+         |
-|  | web-server (t3.small)       |      | NAT Gateway |         |
-|  | vote :80, result :8080      |      +-------------+         |
-|  | SSH jump host :22           |             ^                |
-|  +-----------------------------+             | outbound only  |
-|        |  22, 6379, 5432                    |                |
-|        v                                    |                |
-|  Private app subnet 10.0.11.0/24            |                |
-|  +-----------------------------+            |                |
-|  | worker-server (t3.medium)   |------------+                |
-|  | worker (.NET)               |            |                |
-|  +-----------------------------+            |                |
-|        |  6379, 5432                        |                |
-|        v                                    |                |
-|  Private data subnet 10.0.12.0/24           |                |
-|  +-----------------------------+            |                |
-|  | data-server (t3.small)      |------------+                |
-|  | Redis :6379, PostgreSQL     |                             |
-|  | :5432                       |                             |
-|  +-----------------------------+                             |
-+---------------------------------------------------------------+
+                  Internet  (users :80 :8080, my IP :22)
+                                |
+                         Internet Gateway
+                                |
++------------------------- VPC 10.0.0.0/16 ---------------------------+
+|                                                                     |
+|  Public subnet 10.0.1.0/24                                          |
+|  +-------------------------------+     +-------------------------+  |
+|  | web-server (t3.small)         |     | NAT Gateway             |  |
+|  | vote :80    result :8080      |     | outbound only, used by  |  |
+|  | SSH jump host :22             |     | worker and data         |  |
+|  +-------------------------------+     +-------------------------+  |
+|        |                    |                                       |
+|        | :22                | :22  :6379  :5432                     |
+|        v                    |                                       |
+|  Private app subnet 10.0.11.0/24                                    |
+|  +-----------------------+  |                                       |
+|  | worker-server         |  |                                       |
+|  | (t3.medium)           |  |                                       |
+|  | worker (.NET)         |  |                                       |
+|  +-----------------------+  |                                       |
+|        |                    |                                       |
+|        | :6379  :5432       |                                       |
+|        v                    v                                       |
+|  Private data subnet 10.0.12.0/24                                   |
+|  +-----------------------------------------+                        |
+|  | data-server (t3.small)                  |                        |
+|  | Redis :6379    PostgreSQL :5432         |                        |
+|  +-----------------------------------------+                        |
+|                                                                     |
++---------------------------------------------------------------------+
 ```
+
+Each arrow is one security group rule set: the web-server reaches the worker
+only on SSH, and reaches the data-server directly (it does not pass through
+the worker). The web-server goes to the internet through the Internet Gateway
+with its own public IP; only the private servers use the NAT Gateway.
 
 ## Address ranges
 
