@@ -1,0 +1,33 @@
+# systemd unit for vote: the Flask page where people vote, served by gunicorn on port 80.
+# Install: copy to /etc/systemd/system/, then `systemctl daemon-reload` and `systemctl enable --now vote`.
+
+[Unit]
+Description=Voting app vote (Flask + gunicorn on port 80)
+# Wait until the network is really up, because Redis lives on the data-server
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+# Run as the dedicated non-root user; its home holds the gunicorn control socket
+User=vote
+Group=vote
+# Redis address lives outside git, readable only by root and vote
+EnvironmentFile=/etc/votingapp/vote.env
+# gunicorn looks for app.py in this folder
+WorkingDirectory=/opt/votingapp/vote
+# Same gunicorn command as the app's Dockerfile, but from the virtual environment
+ExecStart=/opt/vote-venv/bin/gunicorn app:app -b 0.0.0.0:80 --workers 4 --keep-alive 0 --access-logfile - --error-logfile -
+# Ports below 1024 need root; this capability lets a non-root user bind port 80 and nothing more
+AmbientCapabilities=CAP_NET_BIND_SERVICE
+CapabilityBoundingSet=CAP_NET_BIND_SERVICE
+# Start again if it crashes, after 5 seconds
+Restart=on-failure
+RestartSec=5
+# Hardening: no privilege gain, read-only system folders, private /tmp
+NoNewPrivileges=true
+ProtectSystem=full
+PrivateTmp=true
+
+[Install]
+# Start at boot with the normal multi-user system
+WantedBy=multi-user.target
