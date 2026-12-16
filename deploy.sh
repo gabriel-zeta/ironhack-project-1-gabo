@@ -114,3 +114,18 @@ remote votingapp-data remote/data-tier.sh \
 step "2/3 worker-server: worker"
 remote votingapp-worker remote/worker-tier.sh \
   "DATA_HOST=${DATA_HOST}" "DB_PASSWORD=${DB_PASSWORD}" "REPO_URL=${REPO_URL}" "BRANCH=${BRANCH}"
+
+step "3/3 web-server: vote and result"
+remote votingapp-web remote/web-tier.sh \
+  "DATA_HOST=${DATA_HOST}" "DB_PASSWORD=${DB_PASSWORD}" "REPO_URL=${REPO_URL}" "BRANCH=${BRANCH}"
+
+# ---------- 4. final check from outside ----------
+
+# The two pages answer on the public IP, as a voter's browser sees them.
+step "health check from this laptop"
+retry 10 3 curl -fsS -o /dev/null "http://${WEB_PUBLIC_IP}/"
+retry 10 3 curl -fsS -o /dev/null "http://${WEB_PUBLIC_IP}:8080/"
+
+step "DEPLOY OK"
+echo "vote:   http://${WEB_PUBLIC_IP}"
+echo "result: http://${WEB_PUBLIC_IP}:8080"
