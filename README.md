@@ -91,6 +91,18 @@ Three servers in one VPC (`10.0.0.0/16`), in one Availability Zone:
 > 💡 If the worker stops, nothing is lost: votes simply wait in the Redis list, and are counted as soon
 > as the worker starts again.
 
+### Watch it in 3D
+
+**The vote journey** (3 min, narrated): a ballot travels from the browser through every security group,
+into Redis, through the worker and into PostgreSQL, plus what happens when the worker stops.
+
+https://github.com/user-attachments/assets/ad2e7fce-0649-4d2d-a53c-05b7ed109137
+
+**The SSH journey** (2.5 min, narrated): the jump host, a blocked stranger, the private IP that times out,
+ProxyJump, `journalctl`, `deploy.sh` along the same path, and the way out through the NAT Gateway.
+
+https://github.com/user-attachments/assets/b73ff521-b557-4926-b658-1b51be5d6104
+
 ---
 
 ## 4. Quick start
