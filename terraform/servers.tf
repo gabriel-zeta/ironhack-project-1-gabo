@@ -17,15 +17,52 @@ data "aws_ami" "ubuntu" {
   }
 }
 
-# web-server: in the public subnet with a public IP.
-# Runs vote and result, and is the SSH jump host to the private servers.
-resource "aws_instance" "web" {
+# One entry per server: only what is different between them.
+# The map key (web, worker, data) becomes the instance address in Terraform,
+# for example aws_instance.server["data"], and the DNS name data.votingapp.internal.
+locals {
+  servers = {
+    # Public subnet with a public IP: runs vote and result, and is the SSH jump host.
+    web = {
+      name          = "web-server"
+      instance_type = var.web_instance_type
+      subnet_id     = aws_subnet.public.id
+      sg_id         = aws_security_group.web.id
+      public_ip     = true
+      disk_gb       = 10
+    }
+    # Private app subnet: runs the .NET worker. 20 GB because the .NET SDK and the build need room.
+    worker = {
+      name          = "worker-server"
+      instance_type = var.worker_instance_type
+      subnet_id     = aws_subnet.private_app.id
+      sg_id         = aws_security_group.worker.id
+      public_ip     = false
+      disk_gb       = 20
+    }
+    # Private data subnet: runs Redis and PostgreSQL.
+    data = {
+      name          = "data-server"
+      instance_type = var.data_instance_type
+      subnet_id     = aws_subnet.private_data.id
+      sg_id         = aws_security_group.data.id
+      public_ip     = false
+      disk_gb       = 10
+    }
+  }
+}
+
+# The three servers from one block: for_each creates one instance per entry of local.servers,
+# and each.key / each.value read the entry being created.
+resource "aws_instance" "server" {
+  for_each = local.servers
+
   ami                         = data.aws_ami.ubuntu.id
-  instance_type               = var.web_instance_type
-  subnet_id                   = aws_subnet.public.id
-  vpc_security_group_ids      = [aws_security_group.web.id]
+  instance_type               = each.value.instance_type
+  subnet_id                   = each.value.subnet_id
+  vpc_security_group_ids      = [each.value.sg_id]
   key_name                    = aws_key_pair.main.key_name
-  associate_public_ip_address = true
+  associate_public_ip_address = each.value.public_ip
 
   # IMDSv2 required: the instance metadata service only answers requests with a session token.
   metadata_options {
@@ -33,70 +70,19 @@ resource "aws_instance" "web" {
     http_tokens   = "required"
   }
 
-  # Encrypted 10 GB gp3 disk.
+  # Encrypted gp3 disk, sized per server.
   root_block_device {
-    volume_size = 10
+    volume_size = each.value.disk_gb
     volume_type = "gp3"
     encrypted   = true
   }
 
-  tags = { Name = "web-server" }
-}
+  tags = { Name = each.value.name }
 
-# worker-server: in the private app subnet, no public IP.
-# Runs the .NET worker that moves votes from Redis to PostgreSQL.
-resource "aws_instance" "worker" {
-  ami                         = data.aws_ami.ubuntu.id
-  instance_type               = var.worker_instance_type
-  subnet_id                   = aws_subnet.private_app.id
-  vpc_security_group_ids      = [aws_security_group.worker.id]
-  key_name                    = aws_key_pair.main.key_name
-  associate_public_ip_address = false
-
-  # IMDSv2 required.
-  metadata_options {
-    http_endpoint = "enabled"
-    http_tokens   = "required"
-  }
-
-  # 20 GB disk: the .NET SDK and the build need more than the default 8 GB.
-  root_block_device {
-    volume_size = 20
-    volume_type = "gp3"
-    encrypted   = true
-  }
-
-  tags = { Name = "worker-server" }
-
-  # Waits for the route through the NAT Gateway, so the server has internet access on first boot.
-  depends_on = [aws_route_table_association.private_app]
-}
-
-# data-server: in the private data subnet, no public IP.
-# Runs Redis and PostgreSQL.
-resource "aws_instance" "data" {
-  ami                         = data.aws_ami.ubuntu.id
-  instance_type               = var.data_instance_type
-  subnet_id                   = aws_subnet.private_data.id
-  vpc_security_group_ids      = [aws_security_group.data.id]
-  key_name                    = aws_key_pair.main.key_name
-  associate_public_ip_address = false
-
-  # IMDSv2 required.
-  metadata_options {
-    http_endpoint = "enabled"
-    http_tokens   = "required"
-  }
-
-  # Encrypted 10 GB gp3 disk.
-  root_block_device {
-    volume_size = 10
-    volume_type = "gp3"
-    encrypted   = true
-  }
-
-  tags = { Name = "data-server" }
-
-  # Waits for the route through the NAT Gateway, so the server has internet access on first boot.
-  depends_on = [aws_route_table_association.private_data]
+  # Waits for the routes through the NAT Gateway, so the private servers have internet access on first boot.
+  # depends_on cannot change per instance, so the web-server waits too (a few seconds at most).
+  depends_on = [
+    aws_route_table_association.private_app,
+    aws_route_table_association.private_data,
+  ]
 }

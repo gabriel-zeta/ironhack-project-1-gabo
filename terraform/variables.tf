@@ -47,3 +47,10 @@ variable "data_instance_type" {
   type        = string
   default     = "t3.small"
 }
+
+# Name of the private DNS zone. Each server gets <key>.<zone>, for example data.votingapp.internal.
+variable "dns_zone" {
+  description = "Name of the Route 53 private hosted zone for the servers"
+  type        = string
+  default     = "votingapp.internal"
+}
