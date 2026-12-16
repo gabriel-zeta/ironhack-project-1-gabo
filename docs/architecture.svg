@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Architecture of the voting app on three AWS servers" width="1400" height="900" viewBox="0 0 1400 900" font-family="Helvetica, Arial, 'Liberation Sans', 'DejaVu Sans', sans-serif">
+<defs><marker id="m729fcf" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#729fcf"/></marker><marker id="m8ae234" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#8ae234"/></marker><marker id="mbabdb6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#babdb6"/></marker><marker id="me879f9" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#e879f9"/></marker><marker id="mfce94f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#fce94f"/></marker><marker id="mfdba74" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#fdba74"/></marker></defs>
+<rect width="1400" height="900" fill="#300a24"/>
+<rect x="260" y="20" width="1120" height="860" rx="8" fill="#3a1030" stroke="#eeeeec" stroke-width="2.5"/>
+<text x="270" y="40" font-size="14" font-weight="bold" fill="#eeeeec">AWS · us-east-1</text>
+<rect x="290" y="160" width="1060" height="700" rx="8" fill="#3f1238" stroke="#729fcf" stroke-width="2.5"/>
+<text x="300" y="180" font-size="14" font-weight="bold" fill="#729fcf">VPC 10.0.0.0/16</text>
+<rect x="380" y="205" width="390" height="320" rx="8" fill="#1f2e1a" stroke="#8ae234" stroke-width="2.5"/>
+<text x="390" y="225" font-size="14" font-weight="bold" fill="#8ae234">Public subnet 10.0.1.0/24</text>
+<text x="390" y="242" font-size="12" fill="#8ae234" opacity="0.9">route 0.0.0.0/0 → Internet Gateway</text>
+<rect x="830" y="205" width="490" height="215" rx="8" fill="#33164a" stroke="#c4b5fd" stroke-width="2.5"/>
+<text x="840" y="225" font-size="14" font-weight="bold" fill="#c4b5fd">Private app subnet 10.0.11.0/24</text>
+<text x="840" y="242" font-size="12" fill="#c4b5fd" opacity="0.9">route 0.0.0.0/0 → NAT Gateway</text>
+<rect x="830" y="560" width="490" height="270" rx="8" fill="#3d1236" stroke="#f9a8d4" stroke-width="2.5"/>
+<text x="840" y="580" font-size="14" font-weight="bold" fill="#f9a8d4">Private data subnet 10.0.12.0/24</text>
+<text x="840" y="597" font-size="12" fill="#f9a8d4" opacity="0.9">route 0.0.0.0/0 → NAT Gateway</text>
+<rect x="27.0" y="113.0" width="200.0" height="100.0" rx="9" fill="#000000" fill-opacity="0.45"/><rect x="25" y="110" width="200" height="100" rx="9" fill="#a16207" stroke="#fde047" stroke-width="2.5"/>
+<text x="125.0" y="148.0" font-size="13.5" font-weight="bold" text-anchor="middle" fill="#ffffff">My laptop (WSL)</text>
+<text x="125.0" y="165.0" font-size="12.5" font-weight="normal" text-anchor="middle" fill="#ffffff">terraform · deploy.sh</text>
+<text x="125.0" y="182.0" font-size="12.5" font-weight="normal" text-anchor="middle" fill="#ffffff">ssh -F ssh_config</text>
+<rect x="27.0" y="323.0" width="200.0" height="80.0" rx="9" fill="#000000" fill-opacity="0.45"/><rect x="25" y="320" width="200" height="80" rx="9" fill="#be123c" stroke="#fda4af" stroke-width="2.5"/>
+<text x="125.0" y="356.5" font-size="13.5" font-weight="bold" text-anchor="middle" fill="#ffffff">Voter&#x27;s browser</text>
+<text x="125.0" y="373.5" font-size="12.5" font-weight="normal" text-anchor="middle" fill="#ffffff">(Firefox)</text>
+<rect x="292.0" y="63.0" width="250.0" height="80.0" rx="9" fill="#000000" fill-opacity="0.45"/><rect x="290" y="60" width="250" height="80" rx="9" fill="#c2410c" stroke="#fdba74" stroke-width="2.5"/>
+<text x="415.0" y="88.0" font-size="13.5" font-weight="bold" text-anchor="middle" fill="#ffffff">S3 state bucket</text>
+<text x="415.0" y="105.0" font-size="12.5" font-weight="normal" text-anchor="middle" fill="#ffffff">votingapp-tfstate-&lt;handle&gt;-&lt;account&gt;</text>
+<text x="415.0" y="122.0" font-size="12.5" font-weight="normal" text-anchor="middle" fill="#ffffff">versioning · use_lockfile</text>
+<rect x="572.0" y="63.0" width="300.0" height="80.0" rx="9" fill="#000000" fill-opacity="0.45"/><rect x="570" y="60" width="300" height="80" rx="9" fill="#0e7490" stroke="#67e8f9" stroke-width="2.5"/>
+<text x="720.0" y="88.0" font-size="13.5" font-weight="bold" text-anchor="middle" fill="#ffffff">Route 53 private zone votingapp.internal</text>
+<text x="720.0" y="105.0" font-size="12.5" font-weight="normal" text-anchor="middle" fill="#ffffff">web. · worker. · data.</text>
+<text x="720.0" y="122.0" font-size="12.5" font-weight="normal" text-anchor="middle" fill="#ffffff">(only resolvable inside the VPC)</text>
+<rect x="277.0" y="333.0" width="90.0" height="60.0" rx="9" fill="#000000" fill-opacity="0.45"/><rect x="275" y="330" width="90" height="60" rx="9" fill="#1d4ed8" stroke="#93c5fd" stroke-width="2.5"/>
+<text x="320.0" y="356.5" font-size="13.5" font-weight="bold" text-anchor="middle" fill="#ffffff">Internet</text>
+<text x="320.0" y="373.5" font-size="12.5" font-weight="normal" text-anchor="middle" fill="#ffffff">Gateway</text>
+<rect x="412.0" y="258.0" width="330.0" height="155.0" rx="9" fill="#000000" fill-opacity="0.45"/><rect x="410" y="255" width="330" height="155" rx="9" fill="#15803d" stroke="#86efac" stroke-width="2.5"/>
+<text x="575.0" y="303.5" font-size="13.5" font-weight="bold" text-anchor="middle" fill="#ffffff">web-server · t3.small · web-sg</text>
+<text x="575.0" y="320.5" font-size="12.5" font-weight="normal" text-anchor="middle" fill="#ffffff">vote :80 (gunicorn, CAP_NET_BIND_SERVICE)</text>
+<text x="575.0" y="337.5" font-size="12.5" font-weight="normal" text-anchor="middle" fill="#ffffff">result :8080 (Node.js)</text>
+<text x="575.0" y="354.5" font-size="12.5" font-weight="normal" text-anchor="middle" fill="#ffffff">SSH jump host :22</text>
+<text x="575.0" y="371.5" font-size="12.5" font-weight="normal" text-anchor="middle" fill="#ffffff">public IP + 10.0.1.x</text>
+<rect x="412.0" y="443.0" width="200.0" height="60.0" rx="9" fill="#000000" fill-opacity="0.45"/><rect x="410" y="440" width="200" height="60" rx="9" fill="#4d7c0f" stroke="#bef264" stroke-width="2.5"/>
+<text x="510.0" y="466.5" font-size="13.5" font-weight="bold" text-anchor="middle" fill="#ffffff">NAT Gateway + Elastic IP</text>
+<text x="510.0" y="483.5" font-size="12.5" font-weight="normal" text-anchor="middle" fill="#ffffff">outbound only</text>
+<rect x="892.0" y="258.0" width="330.0" height="120.0" rx="9" fill="#000000" fill-opacity="0.45"/><rect x="890" y="255" width="330" height="120" rx="9" fill="#7e22ce" stroke="#d8b4fe" stroke-width="2.5"/>
+<text x="1055.0" y="294.5" font-size="13.5" font-weight="bold" text-anchor="middle" fill="#ffffff">worker-server · t3.medium · worker-sg</text>
+<text x="1055.0" y="311.5" font-size="12.5" font-weight="normal" text-anchor="middle" fill="#ffffff">worker (.NET 10)</text>
+<text x="1055.0" y="328.5" font-size="12.5" font-weight="normal" text-anchor="middle" fill="#ffffff">Redis → PostgreSQL</text>
+<text x="1055.0" y="345.5" font-size="12.5" font-weight="normal" text-anchor="middle" fill="#ffffff">no public IP · 10.0.11.x</text>
+<rect x="892.0" y="613.0" width="330.0" height="150.0" rx="9" fill="#000000" fill-opacity="0.45"/><rect x="890" y="610" width="330" height="150" rx="9" fill="#a21caf" stroke="#f5d0fe" stroke-width="2.5"/>
+<text x="1055.0" y="664.5" font-size="13.5" font-weight="bold" text-anchor="middle" fill="#ffffff">data-server · t3.small · data-sg</text>
+<text x="1055.0" y="681.5" font-size="12.5" font-weight="normal" text-anchor="middle" fill="#ffffff">Redis :6379 (urn of votes)</text>
+<text x="1055.0" y="698.5" font-size="12.5" font-weight="normal" text-anchor="middle" fill="#ffffff">PostgreSQL :5432 (table votes)</text>
+<text x="1055.0" y="715.5" font-size="12.5" font-weight="normal" text-anchor="middle" fill="#ffffff">no public IP · 10.0.12.x</text>
+<polyline points="225,375 275,375" fill="none" stroke="#fce94f" stroke-width="2.8" marker-end="url(#mfce94f)"/>
+<text x="30" y="420" text-anchor="start" font-size="12.5" fill="#fce94f" font-weight="bold" paint-order="stroke" stroke="#300a24" stroke-width="5">HTTP :80 / :8080</text>
+<text x="30" y="435" text-anchor="start" font-size="12.5" fill="#fce94f" font-weight="bold" paint-order="stroke" stroke="#300a24" stroke-width="5">from anywhere (0.0.0.0/0)</text>
+<polyline points="225,180 250,180 250,342 275,342" fill="none" stroke="#fce94f" stroke-width="2.8" marker-end="url(#mfce94f)"/>
+<text x="30" y="235" text-anchor="start" font-size="12.5" fill="#fce94f" font-weight="bold" paint-order="stroke" stroke="#300a24" stroke-width="5">SSH :22</text>
+<text x="30" y="250" text-anchor="start" font-size="12.5" fill="#fce94f" font-weight="bold" paint-order="stroke" stroke="#300a24" stroke-width="5">from my IP /32 only</text>
+<polyline points="365,345 410,345" fill="none" stroke="#729fcf" stroke-width="2.8" marker-end="url(#m729fcf)"/>
+<polyline points="740,300 890,300" fill="none" stroke="#8ae234" stroke-width="2.8" marker-end="url(#m8ae234)"/>
+<text x="752" y="290" text-anchor="start" font-size="12.5" fill="#8ae234" font-weight="bold" paint-order="stroke" stroke="#300a24" stroke-width="5">SSH :22 (web-sg)</text>
+<polyline points="700,410 700,700 890,700" fill="none" stroke="#8ae234" stroke-width="2.8" marker-end="url(#m8ae234)"/>
+<text x="692" y="590" text-anchor="end" font-size="12.5" fill="#8ae234" font-weight="bold" paint-order="stroke" stroke="#300a24" stroke-width="5">Redis :6379 · PostgreSQL :5432</text>
+<text x="692" y="605" text-anchor="end" font-size="12.5" fill="#8ae234" font-weight="bold" paint-order="stroke" stroke="#300a24" stroke-width="5">SSH :22 (from web-sg)</text>
+<polyline points="1150,375 1150,610" fill="none" stroke="#e879f9" stroke-width="2.8" marker-end="url(#me879f9)"/>
+<text x="1140" y="480" text-anchor="end" font-size="12.5" fill="#e879f9" font-weight="bold" paint-order="stroke" stroke="#300a24" stroke-width="5">Redis :6379 · PostgreSQL :5432</text>
+<text x="1140" y="495" text-anchor="end" font-size="12.5" fill="#e879f9" font-weight="bold" paint-order="stroke" stroke="#300a24" stroke-width="5">(from worker-sg)</text>
+<polyline points="890,355 790,355 790,470 610,470" fill="none" stroke="#babdb6" stroke-width="2.8" stroke-dasharray="6 4" marker-end="url(#mbabdb6)"/>
+<text x="620" y="462" text-anchor="start" font-size="12.5" fill="#babdb6" font-weight="bold" paint-order="stroke" stroke="#300a24" stroke-width="5">outbound: apt, git, NuGet</text>
+<polyline points="890,740 450,740 450,500" fill="none" stroke="#babdb6" stroke-width="2.8" stroke-dasharray="6 4" marker-end="url(#mbabdb6)"/>
+<text x="460" y="730" text-anchor="start" font-size="12.5" fill="#babdb6" font-weight="bold" paint-order="stroke" stroke="#300a24" stroke-width="5">outbound: apt</text>
+<polyline points="410,480 320,480 320,390" fill="none" stroke="#babdb6" stroke-width="2.8" stroke-dasharray="6 4" marker-end="url(#mbabdb6)"/>
+<polyline points="125,110 125,100 290,100" fill="none" stroke="#fdba74" stroke-width="2.8" stroke-dasharray="2 3" marker-end="url(#mfdba74)"/>
+<text x="140" y="92" text-anchor="start" font-size="12.5" fill="#fdba74" font-weight="bold" paint-order="stroke" stroke="#300a24" stroke-width="5">terraform state</text>
+<text x="25" y="520" font-size="12" fill="#eeeeec" font-weight="bold">Legend</text>
+<text x="25" y="537" font-size="12" fill="#eeeeec" font-weight="normal">Solid arrow: allowed inbound</text>
+<text x="25" y="554" font-size="12" fill="#eeeeec" font-weight="normal">traffic (protocol, port, source).</text>
+<text x="25" y="571" font-size="12" fill="#eeeeec" font-weight="normal">Security groups reference</text>
+<text x="25" y="588" font-size="12" fill="#eeeeec" font-weight="normal">other security groups, not IPs.</text>
+<text x="25" y="605" font-size="12" fill="#eeeeec" font-weight="normal">Dashed: outbound only (NAT).</text>
+<text x="25" y="622" font-size="12" fill="#eeeeec" font-weight="normal">Dotted: Terraform state in S3.</text>
+<text x="25" y="639" font-size="12" fill="#eeeeec" font-weight="normal"></text>
+<text x="25" y="656" font-size="12" fill="#eeeeec" font-weight="normal">Every service runs under systemd</text>
+<text x="25" y="673" font-size="12" fill="#eeeeec" font-weight="normal">as its own non-root user,</text>
+<text x="25" y="690" font-size="12" fill="#eeeeec" font-weight="normal">Restart=on-failure, settings in</text>
+<text x="25" y="707" font-size="12" fill="#eeeeec" font-weight="normal">/etc/votingapp/&lt;svc&gt;.env (640).</text>
+</svg>

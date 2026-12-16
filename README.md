@@ -5,9 +5,9 @@
 > Built with **Terraform**, run by **systemd**, deployed by **one script**, and locked down so
 > each server only talks to the servers it needs.
 
-![Architecture of the voting app on three AWS servers](docs/architecture.png)
+[![Architecture of the voting app on three AWS servers](docs/architecture.svg)](docs/architecture.png)
 
-*Editable version of the diagram: [`docs/architecture.drawio`](docs/architecture.drawio) (open it in [app.diagrams.net](https://app.diagrams.net)).*
+*Click the diagram for the full-size PNG. Editable version: [`docs/architecture.drawio`](docs/architecture.drawio) (open it in [app.diagrams.net](https://app.diagrams.net)).*
 
 ---
 
