@@ -8,9 +8,20 @@ terraform {
     external = { source = "hashicorp/external", version = "~> 2.3" }
   }
 
-  # Optional (stretch goal): remote state in S3, with use_lockfile and versioning on the bucket.
-  # The bucket is named votingapp-tfstate-<handle>-<account id> (create it once by hand: Terraform cannot use a
-  # bucket that does not exist yet) and the backend goes here.
+  # Remote state in S3. The bucket (votingapp-tfstate-<handle>-<account id>, versioning on) is created
+  # first by terraform/state-bucket, which also writes its name into backend.hcl.
+  # Backend blocks cannot read variables, so the bucket name is passed at init time:
+  #   terraform -chdir=terraform init -backend-config=backend.hcl
+  backend "s3" {
+    # Path of the state file inside the bucket
+    key = "votingapp/terraform.tfstate"
+    # Same region as variable "region" (a backend cannot read variables)
+    region = "us-east-1"
+    # Lock file next to the state in S3, so two applies can never run at the same time
+    use_lockfile = true
+    # Encrypt the state file at rest
+    encrypt = true
+  }
 }
 
 # Your handle (your IAM user name, shortened). The whole class shares one AWS account.

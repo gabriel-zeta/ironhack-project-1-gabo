@@ -77,6 +77,7 @@
 | Date | Change | Why |
 |------|--------|-----|
 | Tue 15 Dec | Wednesday's systemd services moved to Tuesday afternoon; deploy.sh starts Wednesday; Thursday for running deploy.sh twice, README, diagram and S3 remote state | Data tier finished by 10:40, servers already up; one extra day of margin before Friday |
+| Wed 16 Dec | Finish the whole project on Wednesday: S3 remote state, for_each, Route 53 private zone, deploy.sh with a strong database password, README and diagram. Route 53 moved to the morning so there is one apply and deploy.sh uses names from the start. Thursday becomes buffer, presentation deck and rehearsal | Tuesday finished a day early; every stretch goal gets a try with a buffer day before Friday |
 
 ## Beyond the brief
 | Add-on | Why |
