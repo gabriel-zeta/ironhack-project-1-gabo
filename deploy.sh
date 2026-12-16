@@ -110,3 +110,7 @@ DB_PASSWORD=$(cat .secrets/db_password)
 step "1/3 data-server: Redis and PostgreSQL"
 remote votingapp-data remote/data-tier.sh \
   "DATA_IP=${DATA_IP}" "PUBLIC_CIDR=${PUBLIC_CIDR}" "APP_CIDR=${APP_CIDR}" "DB_PASSWORD=${DB_PASSWORD}"
+
+step "2/3 worker-server: worker"
+remote votingapp-worker remote/worker-tier.sh \
+  "DATA_HOST=${DATA_HOST}" "DB_PASSWORD=${DB_PASSWORD}" "REPO_URL=${REPO_URL}" "BRANCH=${BRANCH}"
