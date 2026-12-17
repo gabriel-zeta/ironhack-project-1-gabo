@@ -63,9 +63,9 @@ Three servers in one VPC (`10.0.0.0/16`), in one Availability Zone:
 
 | Server | Subnet | Size | Runs | Public IP |
 |--------|--------|------|------|-----------|
-| **web-server** | public `10.0.1.0/24` | t3.small, 10 GB | vote (:80), result (:8080), SSH jump host (:22) | ✅ yes |
-| **worker-server** | private app `10.0.11.0/24` | t3.medium, 20 GB | worker | ❌ no |
-| **data-server** | private data `10.0.12.0/24` | t3.small, 10 GB | Redis 7 (:6379), PostgreSQL 16 (:5432) | ❌ no |
+| **web-server** | public `10.0.1.0/24` | t3.small, 10 GB | vote (:80), result (:8080), SSH jump host (:22) | yes |
+| **worker-server** | private app `10.0.11.0/24` | t3.medium, 20 GB | worker | no |
+| **data-server** | private data `10.0.12.0/24` | t3.small, 10 GB | Redis 7 (:6379), PostgreSQL 16 (:5432) | no |
 
 - **Ubuntu 24.04 LTS** on every server (the newest official image from Canonical, looked up by Terraform).
 - **Encrypted gp3 disks** and **IMDSv2 required** on every server.
@@ -88,7 +88,7 @@ Three servers in one VPC (`10.0.0.0/16`), in one Availability Zone:
 | 5 | **result** on web-server | **PostgreSQL** (reads the totals) | TCP :5432 | `data-sg`: 5432 from `web-sg` |
 | 6 | Your browser | **result** on web-server | HTTP + Socket.IO :8080 | `web-sg`: port 8080 from anywhere |
 
-> 💡 If the worker stops, nothing is lost: votes simply wait in the Redis list, and are counted as soon
+> If the worker stops, nothing is lost: votes simply wait in the Redis list, and are counted as soon
 > as the worker starts again.
 
 ### Watch it in 3D
@@ -463,11 +463,11 @@ check again.
 
 | Goal | Status | Where |
 |------|--------|-------|
-| Strong database password kept out of git | ✅ Done | Random password in `.secrets/`, settings files `640` |
-| `for_each` over a map of servers | ✅ Done | [`terraform/servers.tf`](terraform/servers.tf) |
-| Private DNS zone (Route 53) compared with `/etc/hosts` | ✅ Done | [`terraform/dns.tf`](terraform/dns.tf), table below |
-| Two vote servers behind a load balancer | 📝 Answered | Below |
-| Split the web machine into vote-server and result-server | 📝 Answered | Below |
+| Strong database password kept out of git | Done | Random password in `.secrets/`, settings files `640` |
+| `for_each` over a map of servers | Done | [`terraform/servers.tf`](terraform/servers.tf) |
+| Private DNS zone (Route 53) compared with `/etc/hosts` | Done | [`terraform/dns.tf`](terraform/dns.tf), table below |
+| Two vote servers behind a load balancer | Answered | Below |
+| Split the web machine into vote-server and result-server | Answered | Below |
 
 ### Route 53 private zone vs /etc/hosts
 
